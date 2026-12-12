@@ -18,7 +18,25 @@ const app = express()
 const _helmet = (helmet as any)?.default ?? helmet
 
 app.use(_helmet())
-app.use(cors({ origin: config.frontendOrigin }))
+const allowedOrigins = [
+  "https://www.crunchmates.com",
+  "https://crunchmates.com"
+];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true
+}));
+
+app.options(/.*/, cors());
 app.use(express.json({ limit: '10mb' }))
 app.use(morgan('dev'))
 app.get('/api/health', (_request, response) => response.json({ ok: true, service: 'crunchmates-api' }))
@@ -39,6 +57,6 @@ app.use((_request, response) => response.status(404).json({ message: 'Route not 
 app.use(errorHandler)
 
 await connectDatabase()
-// app.listen(config.port, () => console.log(`Crunchmates API listening on http://localhost:${config.port}`))
+app.listen(config.port, () => console.log(`Crunchmates API listening on http://localhost:${config.port}`))
 
 export default app;
