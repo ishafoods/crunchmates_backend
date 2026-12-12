@@ -20,7 +20,8 @@ const _helmet = (helmet as any)?.default ?? helmet
 app.use(_helmet())
 const allowedOrigins = [
   "https://www.crunchmates.com",
-  "https://crunchmates.com"
+  "https://crunchmates.com",
+  "http://localhost:5173"
 ];
 
 app.use(cors({
